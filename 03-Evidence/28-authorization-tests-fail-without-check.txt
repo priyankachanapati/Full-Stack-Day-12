@@ -1,0 +1,12 @@
+# throwaway copy with the ownership check removed
+FAILED test_ticket_endpoints[other-403-read ticket]
+FAILED test_ticket_endpoints[other-403-edit ticket]
+FAILED test_ticket_endpoints[other-403-change status]
+FAILED test_ticket_endpoints[other-403-read comments]
+FAILED test_ticket_endpoints[other-403-add comment]
+FAILED test_role_is_read_from_the_database_for_each_request
+FAILED test_unknown_role_has_no_access[admin]
+FAILED test_unknown_role_has_no_access[]
+FAILED test_unknown_role_has_no_access[Agent]
+FAILED test_refusal_comes_before_body_validation
+10 failed, 34 passed, 1 warning in 4.69s

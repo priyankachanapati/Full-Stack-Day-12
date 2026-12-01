@@ -1,0 +1,23 @@
+$ uv run pytest -q --cov=ticket_api
+........................................................................ [ 61%]
+.............................................                            [100%]
+src/ticket_api/__init__.py       0      0   100%
+src/ticket_api/database.py      20      2    90%
+src/ticket_api/errors.py        50      0   100%
+src/ticket_api/main.py         131      1    99%
+src/ticket_api/models.py        46      0   100%
+src/ticket_api/schemas.py       81      0   100%
+src/ticket_api/security.py      58      0   100%
+src/ticket_api/seed.py          27      5    81%
+TOTAL                          413      8    98%
+117 passed, 1 warning in 11.61s
+$ uv run ruff check .
+All checks passed!
+
+$ npm run -s lint
+
+$ npm run -s test
+ Test Files  7 passed (7)
+      Tests  42 passed (42)
+✓ built in 69ms
+

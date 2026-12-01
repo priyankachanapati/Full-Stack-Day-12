@@ -50,7 +50,7 @@ def anonymous(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides.clear()
 
 
-PASSWORD = "correct-horse-battery"  # nosec B105 - test data
+PASSWORD = "correct-horse-battery"
 
 
 def add_user(db: Session, name: str, role: str) -> dict:

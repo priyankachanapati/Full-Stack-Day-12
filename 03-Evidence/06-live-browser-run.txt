@@ -1,0 +1,11 @@
+PASS only the sign-in page is shown
+PASS employee sees 3 own tickets
+PASS token not in browser storage
+PASS agent sees all 8 tickets
+PASS agent changed and commented on another user's ticket
+PASS registration creates an employee
+asha@example.com|employee|$argon2id$v=19$m=65536,t=3,p=4$
+ben@example.com|employee|$argon2id$v=19$m=65536,t=3,p=4$
+chen@example.com|agent|$argon2id$v=19$m=65536,t=3,p=4$
+dana@example.com|employee|$argon2id$v=19$m=65536,t=3,p=4$
+PASS only Argon2id hashes stored
