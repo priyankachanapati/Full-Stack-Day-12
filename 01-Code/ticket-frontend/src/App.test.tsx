@@ -1,13 +1,11 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { installFakeApi } from './test/fakeApi'
 
-async function waitForUsers(): Promise<void> {
-  await waitFor(() => {
-    expect(screen.getByRole('combobox', { name: 'Acting as' })).toBeEnabled()
-  })
+async function waitForUser(): Promise<void> {
+  expect(await screen.findByText('Ada Lovelace (employee)')).toBeVisible()
 }
 
 describe('App shell routing', () => {
@@ -21,14 +19,13 @@ describe('App shell routing', () => {
     vi.unstubAllEnvs()
   })
 
-  it('renders the list page and preselects the first user', async () => {
+  it('renders the list page and shows who is signed in', async () => {
     render(<App />)
 
     expect(
       await screen.findByRole('heading', { level: 1, name: /support tickets/i }),
     ).toBeInTheDocument()
-    await waitForUsers()
-    expect(screen.getByRole('combobox', { name: 'Acting as' })).toHaveValue('1')
+    await waitForUser()
   })
 
   it('renders the detail page for a ticket route', async () => {
@@ -66,7 +63,7 @@ describe('App shell routing', () => {
   it('uses the skip link to focus main without changing the hash', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await waitForUsers()
+    await waitForUser()
 
     await user.click(screen.getByRole('link', { name: /skip to main content/i }))
 

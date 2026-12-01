@@ -6,17 +6,16 @@ import { StatusBadge } from './StatusBadge'
 
 export interface TicketCardProps {
   ticket: Ticket
-  requester: string
 }
 
-export const TicketCard = memo(function TicketCard({ ticket, requester }: TicketCardProps) {
+export const TicketCard = memo(function TicketCard({ ticket }: TicketCardProps) {
   return (
     <article className="ticket-card">
       <h3><a href={`#/tickets/${ticket.id}`}>{ticket.title}</a></h3>
       <p className="badges">
         <StatusBadge status={ticket.status} /> <PriorityBadge priority={ticket.priority} />
       </p>
-      <p className="meta">#{ticket.id} · {requester} · updated {formatDate(ticket.updated_at)}</p>
+      <p className="meta">#{ticket.id} · {ticket.requester_name} · updated {formatDate(ticket.updated_at)}</p>
     </article>
   )
 })

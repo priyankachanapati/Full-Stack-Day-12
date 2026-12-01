@@ -8,6 +8,7 @@ export interface Ticket {
   status: TicketStatus
   priority: TicketPriority
   requester_id: number
+  requester_name: string
   allowed_transitions: TicketStatus[]
   created_at: string
   updated_at: string
@@ -24,6 +25,7 @@ export interface Comment {
   id: number
   ticket_id: number
   author_id: number
+  author_name: string
   body: string
   created_at: string
 }
@@ -32,17 +34,28 @@ export interface User {
   id: number
   name: string
   email: string
+  role: 'employee' | 'agent'
+}
+
+export interface RegisterInput {
+  name: string
+  email: string
+  password: string
+}
+
+export interface Token {
+  access_token: string
+  token_type: string
+  expires_in: number
 }
 
 export interface TicketCreateInput {
   title: string
   description: string
   priority?: TicketPriority
-  requester_id: number
 }
 
 export interface CommentCreateInput {
-  author_id: number
   body: string
 }
 

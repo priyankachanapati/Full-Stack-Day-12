@@ -2,11 +2,13 @@ import type {
   Comment,
   CommentCreateInput,
   PaginationState,
+  RegisterInput,
   StatusUpdateInput,
   Ticket,
   TicketCreateInput,
   TicketFilters,
   TicketPage,
+  Token,
   User,
 } from '../types/ticket'
 import { request } from './api'
@@ -18,8 +20,16 @@ function ticketPath(id: number): string {
   return `/tickets/${id}`
 }
 
-export function listUsers(signal?: AbortSignal): Promise<User[]> {
-  return request<User[]>('/users', { signal })
+export function login(email: string, password: string): Promise<Token> {
+  return request<Token>('/token', { method: 'POST', form: { username: email, password } })
+}
+
+export function register(input: RegisterInput): Promise<User> {
+  return request<User>('/users', { method: 'POST', body: input })
+}
+
+export function getMe(signal?: AbortSignal): Promise<User> {
+  return request<User>('/users/me', { signal })
 }
 
 export function listTickets(

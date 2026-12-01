@@ -5,10 +5,9 @@ import { StatusBadge } from './StatusBadge'
 
 export interface TicketDetailProps {
   ticket: Ticket
-  requester: string
 }
 
-export function TicketDetail({ ticket, requester }: TicketDetailProps) {
+export function TicketDetail({ ticket }: TicketDetailProps) {
   return (
     <section aria-labelledby="details-heading" className="panel">
       <h2 id="details-heading">Details</h2>
@@ -19,7 +18,7 @@ export function TicketDetail({ ticket, requester }: TicketDetailProps) {
         <dt>Priority</dt>
         <dd><PriorityBadge priority={ticket.priority} /></dd>
         <dt>Requester</dt>
-        <dd>{requester}</dd>
+        <dd>{ticket.requester_name}</dd>
         <dt>Created</dt>
         <dd>{formatDate(ticket.created_at)}</dd>
         <dt>Updated</dt>

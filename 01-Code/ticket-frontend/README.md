@@ -7,4 +7,4 @@ React 19 + Vite + TypeScript frontend for the Day 10 ticket API.
 2. `cp .env.example .env && npm install && npm run dev` and open http://localhost:5173
 
 Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Contract: `docs/ticket-api-openapi.json`. Rules for AI tools: `AGENTS.md`.
-There is no login yet (Day 12): "Acting as" supplies the requester and comment author.
+Sign-in is required; the token stays in memory, so a page reload signs out. The API enforces all permissions.

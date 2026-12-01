@@ -20,7 +20,6 @@ const sent = (method: string) => api.calls.filter((c) => c.method === method)
 async function open() {
   render(<App />)
   await screen.findByRole('heading', { level: 1, name: 'Laptop does not start' })
-  await waitFor(() => expect(screen.getByLabelText('Acting as')).toHaveValue('1'))
 }
 
 test('shows the ticket, its requester and the empty comment state', async () => {
@@ -69,7 +68,7 @@ test('adds a trimmed comment and shows it', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Add comment' }))
   expect(await screen.findByText('On it')).toBeVisible()
   expect(screen.getByText('Comment added.')).toBeVisible()
-  expect(sent('POST')[0]?.body).toEqual({ author_id: 1, body: 'On it' })
+  expect(sent('POST')[0]?.body).toEqual({ body: 'On it' })
   expect(screen.getByLabelText('Comment')).toHaveValue('')
 })
 
@@ -100,4 +99,11 @@ test('a missing ticket shows the reason and a way back', async () => {
   expect(await screen.findByText('Ticket was not found.')).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Back to all tickets' })).toHaveAttribute('href', '#/')
+})
+
+test("another user's ticket shows the refusal and no details", async () => {
+  api.on('GET /tickets/7', () => problem(403, 'You can only use your own tickets.'))
+  render(<App />)
+  expect(await screen.findByText('You can only use your own tickets.')).toBeVisible()
+  expect(screen.queryByRole('region', { name: 'Details' })).not.toBeInTheDocument()
 })

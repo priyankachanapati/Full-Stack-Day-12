@@ -18,7 +18,6 @@ const posts = () => api.calls.filter((c) => c.method === 'POST')
 const lists = () => api.calls.filter((c) => c.path.startsWith('/tickets?')).map((c) => c.path)
 
 async function fillForm(title: string, description: string) {
-  await waitFor(() => expect(screen.getByLabelText('Acting as')).toHaveValue('1'))
   if (title) await userEvent.type(screen.getByLabelText('Title'), title)
   if (description) await userEvent.type(screen.getByLabelText('Description'), description)
   await userEvent.click(screen.getByRole('button', { name: /Create ticket|Creating/ }))
@@ -34,7 +33,7 @@ test('shows loading, then tickets with status, priority, requester and a link', 
   expect(card.getByRole('link', { name: 'Laptop does not start' })).toHaveAttribute('href', '#/tickets/7')
   expect(card.getByText('in progress')).toBeVisible()
   expect(card.getByText('high')).toBeVisible()
-  expect(await card.findByText(/Ada Lovelace/)).toBeVisible()
+  expect(card.getByText(/Ada Lovelace/)).toBeVisible()
 })
 
 test('empty list and empty filter result have different messages', async () => {
@@ -113,7 +112,7 @@ test('creates a trimmed ticket once, reports it, clears the form and reloads the
   wait.resolve(json(makeTicket({ id: 8, title: 'New mouse' }), 201))
   expect(await screen.findByRole('link', { name: 'New mouse' })).toHaveAttribute('href', '#/tickets/8')
   expect(posts().map((c) => c.body)).toEqual([
-    { title: 'New mouse', description: 'Broken wheel', priority: 'medium', requester_id: 1 },
+    { title: 'New mouse', description: 'Broken wheel', priority: 'medium' },
   ])
   expect(screen.getByLabelText('Title')).toHaveValue('')
   await waitFor(() => expect(lists().length).toBe(before + 1))
@@ -133,35 +132,4 @@ test('server field errors are shown on the field and the input is kept', async (
   await userEvent.click(screen.getByRole('button', { name: 'Create ticket' }))
   expect(title).toBeValid()
   expect(screen.queryByText('Title is not allowed')).not.toBeInTheDocument()
-})
-
-test('without users the form explains why it cannot be sent', async () => {
-  api.on('GET /users', () => json([]))
-  render(<App />)
-  expect(await screen.findByText(/No users available/)).toBeVisible()
-  await userEvent.type(screen.getByLabelText('Title'), 'Valid title')
-  await userEvent.type(screen.getByLabelText('Description'), 'Text')
-  await userEvent.click(screen.getByRole('button', { name: 'Create ticket' }))
-  expect(screen.getByText(/Choose who you are acting as/)).toBeVisible()
-  expect(posts()).toHaveLength(0)
-})
-
-test('a failed users request can be retried', async () => {
-  api.on('GET /users', () => problem(500, 'Users are unavailable.'))
-  render(<App />)
-  await screen.findByText('Users are unavailable.')
-  api.off('GET /users')
-  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
-  await waitFor(() => expect(screen.getByLabelText('Acting as')).toHaveValue('1'))
-})
-
-test('a chosen user is used as the requester', async () => {
-  render(<App />)
-  await waitFor(() => expect(screen.getByLabelText('Acting as')).toHaveValue('1'))
-  await userEvent.selectOptions(screen.getByLabelText('Acting as'), '2')
-  await userEvent.type(screen.getByLabelText('Title'), 'From Grace')
-  await userEvent.type(screen.getByLabelText('Description'), 'Text')
-  await userEvent.selectOptions(screen.getByLabelText('Priority'), 'low')
-  await userEvent.click(screen.getByRole('button', { name: 'Create ticket' }))
-  await waitFor(() => expect(posts()[0]?.body).toMatchObject({ requester_id: 2, priority: 'low' }))
 })

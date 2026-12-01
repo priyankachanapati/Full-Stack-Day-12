@@ -6,13 +6,12 @@ import { SubmitButton } from './SubmitButton'
 import { checkLength, LIMITS, type FieldErrors } from './validation'
 
 export interface CreateTicketFormProps {
-  requesterId: number | null
   onCreate: (input: TicketCreateInput) => Promise<void>
 }
 
 const priorities: TicketPriority[] = ['low', 'medium', 'high']
 
-export function CreateTicketForm({ requesterId, onCreate }: CreateTicketFormProps) {
+export function CreateTicketForm({ onCreate }: CreateTicketFormProps) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<TicketPriority>('medium')
@@ -34,11 +33,10 @@ export function CreateTicketForm({ requesterId, onCreate }: CreateTicketFormProp
     const descriptionError = checkLength('Description', description, LIMITS.description)
     if (titleError) found.title = titleError
     if (descriptionError) found.description = descriptionError
-    if (requesterId === null) found.requester_id = 'Choose who you are acting as before creating a ticket.'
-    if (Object.keys(found).length > 0 || requesterId === null) return showErrors(found)
+    if (Object.keys(found).length > 0) return showErrors(found)
 
     setErrors({})
-    const input = { title: title.trim(), description: description.trim(), priority, requester_id: requesterId }
+    const input = { title: title.trim(), description: description.trim(), priority }
     const result = await submit(() => onCreate(input))
     if (result === 'busy') return
     if (result !== true) return showErrors(result.fieldErrors)
@@ -51,7 +49,6 @@ export function CreateTicketForm({ requesterId, onCreate }: CreateTicketFormProp
   return (
     <form onSubmit={handleSubmit} noValidate aria-labelledby="create-heading" className="panel">
       <h2 id="create-heading">Create a ticket</h2>
-      {errors.requester_id && <p role="alert" className="field-error">{errors.requester_id}</p>}
       {error && <p role="alert" className="field-error">{error.detail}</p>}
       <FormField label="Title" hint="3 to 100 characters" error={errors.title}>
         {(field) => (

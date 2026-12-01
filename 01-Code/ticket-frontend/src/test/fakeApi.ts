@@ -1,9 +1,7 @@
+import { setToken } from '../services/session'
 import type { Comment, Ticket, TicketStatus, User } from '../types/ticket'
 
-export const users: User[] = [
-  { id: 1, name: 'Ada Lovelace', email: 'ada@example.com' },
-  { id: 2, name: 'Grace Hopper', email: 'grace@example.com' },
-]
+export const me: User = { id: 1, name: 'Ada Lovelace', email: 'ada@example.com', role: 'employee' }
 
 export function makeTicket(changes: Partial<Ticket> = {}): Ticket {
   return {
@@ -13,6 +11,7 @@ export function makeTicket(changes: Partial<Ticket> = {}): Ticket {
     status: 'open',
     priority: 'high',
     requester_id: 1,
+    requester_name: 'Ada Lovelace',
     allowed_transitions: ['in_progress', 'closed'],
     created_at: '2026-12-01T10:00:00Z',
     updated_at: '2026-12-01T10:00:00Z',
@@ -24,6 +23,7 @@ export interface Call {
   method: string
   path: string
   body: unknown
+  authorization: string | null
 }
 
 type Handler = (call: Call) => Response | Promise<Response>
@@ -37,13 +37,16 @@ export function problem(status: number, detail: string, errors?: { field: string
 }
 
 /** Replaces fetch only. Handlers are matched by "METHOD /path" and can be changed during a test. */
-export function installFakeApi() {
+export function installFakeApi(signedIn = true) {
+  setToken(signedIn ? 'test-token' : null)
   const calls: Call[] = []
   const state: { tickets: Ticket[]; comments: Comment[] } = { tickets: [makeTicket()], comments: [] }
   const overrides = new Map<string, Handler>()
 
   const defaults: [RegExp, Handler][] = [
-    [/^GET \/users$/, () => json(users)],
+    [/^GET \/users\/me$/, () => json(me)],
+    [/^POST \/users$/, () => json(me, 201)],
+    [/^POST \/token$/, () => json({ access_token: 'test-token', token_type: 'bearer', expires_in: 1800 })],
     [/^GET \/tickets\?/, () => json({ items: state.tickets, total: state.tickets.length, limit: 10, offset: 0 })],
     [/^GET \/tickets\/\d+$/, ({ path }) => {
       const found = state.tickets.find((t) => path === `/tickets/${t.id}`)
@@ -62,8 +65,8 @@ export function installFakeApi() {
       return json(updated)
     }],
     [/^POST \/tickets\/\d+\/comments$/, ({ body }) => {
-      const input = body as { author_id: number; body: string }
-      const created: Comment = { id: state.comments.length + 1, ticket_id: 7, created_at: '2026-12-01T11:00:00Z', ...input }
+      const input = body as { body: string }
+      const created: Comment = { id: state.comments.length + 1, ticket_id: 7, author_id: 1, author_name: 'Ada Lovelace', created_at: '2026-12-01T11:00:00Z', ...input }
       state.comments = [...state.comments, created]
       return json(created, 201)
     }],
@@ -75,7 +78,8 @@ export function installFakeApi() {
     const call: Call = {
       method: init?.method ?? 'GET',
       path,
-      body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+      body: typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body?.toString(),
+      authorization: new Headers(init?.headers).get('Authorization'),
     }
     calls.push(call)
     const key = `${call.method} ${path}`

@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
-import { UserSelect } from './components/UserSelect'
+import { AccountBar } from './components/AccountBar'
 import { useHashRoute } from './hooks/useHashRoute'
-import { useUsers } from './hooks/useUsers'
+import { useSession } from './hooks/useSession'
+import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { TicketDetailPage } from './pages/TicketDetailPage'
 import { TicketsPage } from './pages/TicketsPage'
 
 export default function App() {
   const route = useHashRoute()
-  const { users, selectedUserId, status, error, selectUser, retry } = useUsers()
+  const { signedIn, signIn, signUp, signOut, loadUser } = useSession()
 
   const mainRef = useRef<HTMLElement | null>(null)
   const headingRef = useRef<HTMLHeadingElement | null>(null)
@@ -38,29 +39,15 @@ export default function App() {
         <nav aria-label="Main navigation" className="site-nav">
           <a href="#/">Tickets</a>
         </nav>
-        <UserSelect
-          users={users}
-          selectedUserId={selectedUserId}
-          status={status}
-          error={error}
-          onSelect={selectUser}
-          onRetry={retry}
-        />
+        {signedIn && <AccountBar loadUser={loadUser} onSignOut={signOut} />}
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>
-        {route.name === 'list' && (
-          <TicketsPage headingRef={headingRef} users={users} actingUserId={selectedUserId} />
+        {!signedIn && <LoginPage onSignIn={signIn} onSignUp={signUp} />}
+        {signedIn && route.name === 'list' && <TicketsPage headingRef={headingRef} />}
+        {signedIn && route.name === 'detail' && (
+          <TicketDetailPage key={route.id} ticketId={route.id} headingRef={headingRef} />
         )}
-        {route.name === 'detail' && (
-          <TicketDetailPage
-            key={route.id}
-            ticketId={route.id}
-            headingRef={headingRef}
-            users={users}
-            actingUserId={selectedUserId}
-          />
-        )}
-        {route.name === 'notFound' && <NotFoundPage headingRef={headingRef} />}
+        {signedIn && route.name === 'notFound' && <NotFoundPage headingRef={headingRef} />}
       </main>
     </>
   )

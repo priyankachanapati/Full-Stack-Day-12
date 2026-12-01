@@ -1,18 +1,16 @@
-import type { Ticket, User } from '../types/ticket'
+import type { Ticket } from '../types/ticket'
 import { TicketCard } from './TicketCard'
-import { userName } from './userName'
 
 export interface TicketListProps {
   tickets: Ticket[]
-  users: User[]
 }
 
-export function TicketList({ tickets, users }: TicketListProps) {
+export function TicketList({ tickets }: TicketListProps) {
   return (
     <ul className="plain-list">
       {tickets.map((ticket) => (
         <li key={ticket.id}>
-          <TicketCard ticket={ticket} requester={userName(users, ticket.requester_id)} />
+          <TicketCard ticket={ticket} />
         </li>
       ))}
     </ul>

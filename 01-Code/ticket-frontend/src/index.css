@@ -9,7 +9,7 @@ h1:focus, main:focus { outline: none; }
 .skip-link:focus { left: 1rem; top: 1rem; }
 .site-header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid var(--line); }
 .site-nav a { font-weight: 700; display: inline-block; padding: .5rem 0; }
-.user-select { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.account { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 main { max-width: 70rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
 .columns { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 56rem) { .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -20,7 +20,7 @@ button { cursor: pointer; }
 .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button[aria-disabled='true'] { background: #e6e9ed; border-color: var(--border); color: #4b535d; cursor: not-allowed; }
 .field { display: grid; gap: .25rem; margin-bottom: .9rem; }
-.field label, .user-select label { font-weight: 600; }
+.field label { font-weight: 600; }
 .field input, .field textarea, .field select { width: 100%; }
 [aria-invalid='true'] { border: 2px solid var(--error); }
 .hint, .meta { color: #4b535d; margin: 0; font-size: .9rem; }
@@ -40,3 +40,4 @@ button[aria-disabled='true'] { background: #e6e9ed; border-color: var(--border);
 .description { white-space: pre-wrap; margin: 0 0 .5rem; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; }
 dt { font-weight: 600; } dd { margin: 0; }
+.narrow { max-width: 28rem; margin: 0 auto; }

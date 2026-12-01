@@ -24,8 +24,8 @@ export function useTicket(id: number) {
   )
 
   const addComment = useCallback(
-    async (authorId: number, body: string) => {
-      await createComment(id, { author_id: authorId, body })
+    async (body: string) => {
+      await createComment(id, { body })
       reloadComments()
     },
     [id, reloadComments],

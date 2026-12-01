@@ -1,3 +1,5 @@
+import { getToken, setToken } from './session'
+
 export interface ApiErrorInit {
   status: number
   title: string
@@ -24,6 +26,7 @@ export class ApiError extends Error {
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH'
   body?: unknown
+  form?: Record<string, string>
   signal?: AbortSignal
 }
 
@@ -59,6 +62,11 @@ function buildInit(options: RequestOptions): RequestInit {
   const headers: Record<string, string> = { Accept: 'application/json' }
   const init: RequestInit = { method: options.method ?? 'GET', headers }
 
+  const token = getToken()
+  if (token !== null) headers.Authorization = `Bearer ${token}`
+  if (options.form !== undefined) {
+    init.body = new URLSearchParams(options.form)
+  }
   if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     init.body = JSON.stringify(options.body)
@@ -117,6 +125,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   const { hasJson, payload } = await readJson(response)
+  if (response.status === 401 && getToken() !== null) setToken(null)
   if (!response.ok) {
     throw problemError(response, hasJson, payload)
   }

@@ -6,18 +6,14 @@ import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { StatusChange } from '../components/StatusChange'
 import { TicketDetail } from '../components/TicketDetail'
-import { userName } from '../components/userName'
 import { useTicket } from '../hooks/useTicket'
-import type { User } from '../types/ticket'
 
 export interface TicketDetailPageProps {
   ticketId: number
   headingRef: RefObject<HTMLHeadingElement | null>
-  users: User[]
-  actingUserId: number | null
 }
 
-export function TicketDetailPage({ ticketId, headingRef, users, actingUserId }: TicketDetailPageProps) {
+export function TicketDetailPage({ ticketId, headingRef }: TicketDetailPageProps) {
   const { ticket, comments, changeStatus, addComment } = useTicket(ticketId)
   const data = ticket.data
   const heading = data?.title ?? `Ticket ${ticketId}`
@@ -33,15 +29,15 @@ export function TicketDetailPage({ ticketId, headingRef, users, actingUserId }: 
       )}
       {data && (
         <>
-          <TicketDetail ticket={data} requester={userName(users, data.requester_id)} />
+          <TicketDetail ticket={data} />
           <StatusChange ticket={data} onChange={changeStatus} />
           <section aria-labelledby="comments-heading" className="panel">
             <h2 id="comments-heading">Comments</h2>
             {comments.status === 'loading' && !comments.data && <LoadingState message="Loading comments…" />}
             {comments.error && <ErrorState message={comments.error.detail} onRetry={comments.reload} />}
             {comments.data?.length === 0 && <EmptyState message="No comments yet." />}
-            {comments.data && comments.data.length > 0 && <CommentList comments={comments.data} users={users} />}
-            <CommentForm authorId={actingUserId} onAdd={addComment} />
+            {comments.data && comments.data.length > 0 && <CommentList comments={comments.data} />}
+            <CommentForm onAdd={addComment} />
           </section>
         </>
       )}

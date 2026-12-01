@@ -8,15 +8,13 @@ import { TicketFilters } from '../components/TicketFilters'
 import { TicketList } from '../components/TicketList'
 import { useTickets } from '../hooks/useTickets'
 import { createTicket } from '../services/ticketService'
-import type { Ticket, TicketCreateInput, User } from '../types/ticket'
+import type { Ticket, TicketCreateInput } from '../types/ticket'
 
 export interface TicketsPageProps {
   headingRef: RefObject<HTMLHeadingElement | null>
-  users: User[]
-  actingUserId: number | null
 }
 
-export function TicketsPage({ headingRef, users, actingUserId }: TicketsPageProps) {
+export function TicketsPage({ headingRef }: TicketsPageProps) {
   const { status, page, error, filters, changeFilters, setOffset, reload, showFirstPage } = useTickets()
   const [created, setCreated] = useState<Ticket | null>(null)
   const filtered = filters.status !== undefined || filters.priority !== undefined
@@ -45,7 +43,7 @@ export function TicketsPage({ headingRef, users, actingUserId }: TicketsPageProp
               <output className="meta">
                 Showing {page.offset + 1}–{page.offset + page.items.length} of {page.total}
               </output>
-              <TicketList tickets={page.items} users={users} />
+              <TicketList tickets={page.items} />
               <Pagination total={page.total} limit={page.limit} offset={page.offset} onOffsetChange={setOffset} />
             </>
           )}
@@ -54,7 +52,7 @@ export function TicketsPage({ headingRef, users, actingUserId }: TicketsPageProp
           <output className="success">
             {created && <>Ticket created: <a href={`#/tickets/${created.id}`}>{created.title}</a></>}
           </output>
-          <CreateTicketForm requesterId={actingUserId} onCreate={handleCreate} />
+          <CreateTicketForm onCreate={handleCreate} />
         </div>
       </div>
     </>

@@ -5,11 +5,10 @@ import { SubmitButton } from './SubmitButton'
 import { checkLength, LIMITS } from './validation'
 
 export interface CommentFormProps {
-  authorId: number | null
-  onAdd: (authorId: number, body: string) => Promise<void>
+  onAdd: (body: string) => Promise<void>
 }
 
-export function CommentForm({ authorId, onAdd }: CommentFormProps) {
+export function CommentForm({ onAdd }: CommentFormProps) {
   const [body, setBody] = useState('')
   const [fieldError, setFieldError] = useState<string | undefined>()
   const [message, setMessage] = useState('')
@@ -26,9 +25,8 @@ export function CommentForm({ authorId, onAdd }: CommentFormProps) {
     setMessage('')
     const invalid = checkLength('Comment', body, LIMITS.body)
     if (invalid) return showError(invalid)
-    if (authorId === null) return showError('Choose who you are acting as before commenting.')
     setFieldError(undefined)
-    const result = await submit(() => onAdd(authorId, body.trim()))
+    const result = await submit(() => onAdd(body.trim()))
     if (result === 'busy') return
     if (result !== true) return showError(result.fieldErrors.body)
     setBody('')
