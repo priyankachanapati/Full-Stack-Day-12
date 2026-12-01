@@ -1,0 +1,23 @@
+# Positive control: the same scanners on the AI sample and the injection example (not application code)
+$ bandit
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'super-secret-change-me'
+   Severity: Low   Confidence: Medium
+   Location: ./ai_sample.py:16:13
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'bearer'
+   Severity: Low   Confidence: Medium
+   Location: ./ai_sample.py:77:42
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   Location: ./injection_example.py:12:22
+$ semgrep (Python, security and secrets rules)
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+    ai_sample.py
+   ❯❯❱ python.jwt.security.jwt-hardcode.jwt-python-hardcoded-secret
+          ❰❰ Blocking ❱❱
+          Hardcoded JWT secret or private key is used. This is a Insufficiently Protected Credentials     
+          weakness: https://cwe.mitre.org/data/definitions/522.html Consider using an appropriate security
+          mechanism to protect the credentials (e.g. keeping secrets in environment variables)            
+          Details: https://sg.run/l2E9                                                                    
+           64┆ return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)

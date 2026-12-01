@@ -1,0 +1,4 @@
+# Sample token with a throwaway secret, decoded locally; nothing was sent to a website
+header  {"alg": "HS256", "typ": "JWT"}
+payload {"sub": "1", "iss": "ticket-api", "iat": 1796142310, "exp": 1796144110}
+payload changed to sub 2 -> InvalidSignatureError

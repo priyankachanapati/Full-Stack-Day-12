@@ -1,0 +1,12 @@
+$ import the AI sample unchanged
+TypeError: 'generator' object does not support the context manager protocol
+
+$ POST /upload with an invented token, after making the sample start (contextmanager added, broken init_db replaced)
+200 evil.html | server path returned: True
+
+$ corrected endpoint
+invented token: 401
+html file: 415
+html renamed to png: 415
+too large: 413
+valid png named ../../a.png: 201

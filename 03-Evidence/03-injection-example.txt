@@ -1,0 +1,3 @@
+$ python injection_example.py
+unsafe f-string query: [("Asha's laptop",), ("Ben's VPN",)]
+bound parameter query: []
