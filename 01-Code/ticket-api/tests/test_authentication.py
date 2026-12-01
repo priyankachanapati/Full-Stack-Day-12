@@ -94,7 +94,7 @@ BAD_TOKENS = {
     "alg none": lambda: jwt.encode(
         {"sub": "1", "iss": "ticket-api", "iat": 1, "exp": 9999999999}, None, algorithm="none"
     ),
-    "other algorithm": lambda: _token(secret="x" * 64, algorithm="HS512"),
+    "other algorithm": lambda: _token(algorithm="HS512"),
     "wrong issuer": lambda: _token(iss="someone-else"),
     "no expiry": lambda: _token(without="exp"),
     "no subject": lambda: _token(without="sub"),

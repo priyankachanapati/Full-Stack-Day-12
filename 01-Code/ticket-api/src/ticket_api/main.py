@@ -111,7 +111,6 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: Db) -> sche
         raise errors.Unauthenticated("Email or password is not correct.")
     return schemas.Token(
         access_token=security.create_token(user.id),
-        token_type="bearer",
         expires_in=int(security.token_lifetime().total_seconds()),
     )
 

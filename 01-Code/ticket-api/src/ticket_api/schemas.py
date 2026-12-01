@@ -52,8 +52,10 @@ class User(Output):
 
 
 class Token(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     access_token: str
-    token_type: str
+    token_type: Literal["bearer"] = "bearer"
     expires_in: int
 
 

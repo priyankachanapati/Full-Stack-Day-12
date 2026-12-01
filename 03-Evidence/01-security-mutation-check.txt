@@ -1,0 +1,12 @@
+caught: user.role == "employee" and ticket.requester_id == user.id -> user.role == "employee"
+caught: return user.role == "employee" and ticket -> return ticket
+caught: if user.role != "agent": -> if False:
+caught: if user.role != "agent": -> if False:
+caught: role="employee", -> role="agent",
+algorithms=[ALGORITHM] -> adds HS512: survived at first (the test token also had a wrong secret); test fixed, now caught
+caught: "require": ["sub", "iss", "iat", "exp"] -> "require": ["sub", "iss", "iat"]
+caught: issuer=ISSUER, -> 
+caught: "exp": now + token_lifetime() -> "exp": now + token_lifetime() * 99
+caught: security.hasher.hash(data.password.get_secret_value()) -> data.password.get_secret_value()
+caught: if not security.can_access(user, ticket): -> if False:
+caught: security.jwt_secret()  # -> None  #

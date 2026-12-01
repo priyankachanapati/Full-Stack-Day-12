@@ -1,0 +1,42 @@
+$ uvx -q bandit -r ticket-api/src ticket-api/migrations
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.12.16
+Run started:2026-12-01 16:02:18.989159+00:00
+
+Test results:
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'bearer'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: ticket-api/src/ticket_api/main.py:114:11
+113	        access_token=security.create_token(user.id),
+114	        token_type="bearer",
+115	        expires_in=int(security.token_lifetime().total_seconds()),
+116	    )
+117	
+118	
+119	@app.get("/users/me", responses=errors.responses(401))
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 850
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 1
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+Files skipped (0):
+[exit 1]

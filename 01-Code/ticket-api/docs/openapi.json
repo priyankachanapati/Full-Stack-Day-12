@@ -1121,7 +1121,9 @@
           },
           "token_type": {
             "type": "string",
-            "title": "Token Type"
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
           },
           "expires_in": {
             "type": "integer",
