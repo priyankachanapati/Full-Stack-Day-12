@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
+    headers: dict[str, str] | None = None
+
     def __init__(self, status: int, kind: str, title: str, detail: str) -> None:
         super().__init__(detail)
         self.status, self.kind, self.title, self.detail = status, kind, title, detail
@@ -21,28 +23,49 @@ class NotFound(ApiError):
         super().__init__(404, "not-found", "Not found", f"{what} {item_id} was not found.")
 
 
+class Unauthenticated(ApiError):
+    def __init__(self, detail: str) -> None:
+        super().__init__(401, "unauthenticated", "Not signed in", detail)
+        self.headers = {"WWW-Authenticate": "Bearer"}
+
+
+class Forbidden(ApiError):
+    def __init__(self, detail: str) -> None:
+        super().__init__(403, "forbidden", "Not allowed", detail)
+
+
 class Conflict(ApiError):
     def __init__(self, detail: str) -> None:
         super().__init__(409, "conflict", "Conflict", detail)
 
 
-def problem(status: int, kind: str, title: str, detail: str, errors=()) -> JSONResponse:
+def problem(
+    status: int, kind: str, title: str, detail: str, errors=(), headers=None
+) -> JSONResponse:
     content = {"type": f"/problems/{kind}", "title": title, "status": status, "detail": detail}
     if errors:
         content["errors"] = list(errors)
-    return JSONResponse(content, status_code=status, media_type="application/problem+json")
+    return JSONResponse(
+        content, status_code=status, media_type="application/problem+json", headers=headers
+    )
 
 
 def responses(*codes: int) -> dict:
     content = {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}
-    names = {404: "Not found", 409: "Not allowed in the current state", 422: "Validation error"}
+    names = {
+        401: "Not signed in",
+        403: "Not allowed",
+        404: "Not found",
+        409: "Not allowed in the current state",
+        422: "Validation error",
+    }
     return {code: {"description": names[code], "content": content} for code in codes}
 
 
 def register(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api(_: Request, exc: ApiError) -> JSONResponse:
-        return problem(exc.status, exc.kind, exc.title, exc.detail)
+        return problem(exc.status, exc.kind, exc.title, exc.detail, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:

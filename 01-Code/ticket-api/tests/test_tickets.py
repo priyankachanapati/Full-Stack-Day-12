@@ -33,9 +33,7 @@ def test_create_returns_201_location_and_defaults(client, make_ticket, user_id):
     assert (ticket["status"], ticket["priority"]) == ("open", "medium")
     assert ticket["allowed_transitions"] == ["in_progress", "closed"]
     assert ticket["created_at"].endswith("Z")
-    response = client.post(
-        "/tickets", json={"title": "Mouse", "description": "Broken", "requester_id": user_id}
-    )
+    response = client.post("/tickets", json={"title": "Mouse", "description": "Broken"})
     assert response.headers["location"] == f"/tickets/{response.json()['id']}"
     assert client.get(response.headers["location"]).json() == response.json()
 
@@ -52,14 +50,14 @@ def test_create_returns_201_location_and_defaults(client, make_ticket, user_id):
     ],
 )
 def test_create_rejects_invalid_fields(client, user_id, changes, field):
-    body = {"title": "Laptop", "description": "Broken", "requester_id": user_id}
+    body = {"title": "Laptop", "description": "Broken"}
     problem = assert_problem(client.post("/tickets", json=body | changes), 422)
     assert field in [e["field"] for e in problem["errors"]]
 
 
-def test_create_with_unknown_requester_is_404(client):
-    body = {"title": "Laptop", "description": "Broken", "requester_id": 99}
-    assert_problem(client.post("/tickets", json=body), 404)
+def test_the_client_cannot_choose_the_requester(client, people):
+    body = {"title": "Laptop", "description": "Broken", "requester_id": people["other"]["id"]}
+    assert_problem(client.post("/tickets", json=body), 422)
 
 
 def test_missing_ticket_is_404_everywhere(client, user_id):
@@ -67,7 +65,7 @@ def test_missing_ticket_is_404_everywhere(client, user_id):
     assert_problem(client.patch("/tickets/99", json={"title": "New title"}), 404)
     assert_problem(client.patch("/tickets/99/status", json={"status": "closed"}), 404)
     assert_problem(client.get("/tickets/99/comments"), 404)
-    comment = {"author_id": user_id, "body": "Hi"}
+    comment = {"body": "Hi"}
     assert_problem(client.post("/tickets/99/comments", json=comment), 404)
 
 

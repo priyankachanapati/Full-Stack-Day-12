@@ -1,10 +1,11 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints, model_validator
 
 Status = Literal["open", "in_progress", "resolved", "closed"]
 Priority = Literal["low", "medium", "high"]
+Role = Literal["employee", "agent"]
 
 
 def _text(minimum: int, maximum: int):
@@ -40,19 +41,26 @@ class UserCreate(Input):
             pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
         ),
     ]
+    password: Annotated[SecretStr, Field(min_length=12, max_length=128)]
 
 
 class User(Output):
     id: int
     name: str
     email: str
+    role: Role
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    expires_in: int
 
 
 class TicketCreate(Input):
     title: Title
     description: Description
     priority: Priority = "medium"
-    requester_id: int
 
 
 class TicketUpdate(Input):
@@ -80,6 +88,7 @@ class Ticket(Output):
     status: Status
     priority: Priority
     requester_id: int
+    requester_name: str
     allowed_transitions: list[Status]
     created_at: datetime
     updated_at: datetime
@@ -93,7 +102,6 @@ class TicketPage(BaseModel):
 
 
 class CommentCreate(Input):
-    author_id: int
     body: _text(1, 1000)
 
 
@@ -101,6 +109,7 @@ class Comment(Output):
     id: int
     ticket_id: int
     author_id: int
+    author_name: str
     body: str
     created_at: datetime
 

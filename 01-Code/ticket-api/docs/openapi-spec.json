@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ticket API",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Day 10 lab. Errors use RFC 9457 Problem Details."
   },
   "paths": {
@@ -34,6 +34,26 @@
                   "items": {
                     "$ref": "#/components/schemas/User"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -157,6 +177,16 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       },
@@ -182,8 +212,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "422": {
+            "description": "Validation error",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -192,8 +222,8 @@
               }
             }
           },
-          "422": {
-            "description": "Validation error",
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -240,6 +270,26 @@
           },
           "422": {
             "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -294,6 +344,26 @@
           },
           "422": {
             "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -367,6 +437,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -409,6 +499,26 @@
           },
           "422": {
             "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -470,6 +580,98 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/token": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_token_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -493,7 +695,8 @@
         "required": [
           "id",
           "name",
-          "email"
+          "email",
+          "role"
         ],
         "properties": {
           "id": {
@@ -504,6 +707,13 @@
           },
           "email": {
             "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "employee",
+              "agent"
+            ]
           }
         }
       },
@@ -511,7 +721,8 @@
         "type": "object",
         "required": [
           "name",
-          "email"
+          "email",
+          "password"
         ],
         "properties": {
           "name": {
@@ -522,6 +733,11 @@
           "email": {
             "type": "string",
             "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
           }
         }
       },
@@ -536,7 +752,8 @@
           "requester_id",
           "allowed_transitions",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "requester_name"
         ],
         "properties": {
           "id": {
@@ -587,6 +804,9 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "requester_name": {
+            "type": "string"
           }
         }
       },
@@ -594,8 +814,7 @@
         "type": "object",
         "required": [
           "title",
-          "description",
-          "requester_id"
+          "description"
         ],
         "properties": {
           "title": {
@@ -616,9 +835,6 @@
               "high"
             ],
             "default": "medium"
-          },
-          "requester_id": {
-            "type": "integer"
           }
         }
       },
@@ -696,7 +912,8 @@
           "ticket_id",
           "author_id",
           "body",
-          "created_at"
+          "created_at",
+          "author_name"
         ],
         "properties": {
           "id": {
@@ -714,19 +931,18 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "author_name": {
+            "type": "string"
           }
         }
       },
       "CommentCreate": {
         "type": "object",
         "required": [
-          "author_id",
           "body"
         ],
         "properties": {
-          "author_id": {
-            "type": "integer"
-          },
           "body": {
             "type": "string",
             "minLength": 1,
@@ -775,6 +991,52 @@
             "items": {
               "$ref": "#/components/schemas/FieldError"
             }
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer"
+          }
+        }
+      },
+      "Body_login_token_post": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "grant_type": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string"
           }
         }
       }

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ticket API",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "paths": {
     "/health": {
@@ -41,12 +41,38 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
       },
       "post": {
-        "summary": "Create User",
-        "operationId": "create_user_users_post",
+        "summary": "Register",
+        "description": "Everyone registers as an employee; the client cannot choose a role.",
+        "operationId": "register_users_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -91,10 +117,96 @@
         }
       }
     },
+    "/token": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login_token_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_users_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/tickets": {
       "get": {
         "summary": "List Tickets",
         "operationId": "list_tickets_tickets_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "status",
@@ -174,6 +286,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation error",
             "content": {
@@ -189,6 +311,11 @@
       "post": {
         "summary": "Create Ticket",
         "operationId": "create_ticket_tickets_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -210,8 +337,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -237,6 +364,11 @@
       "get": {
         "summary": "Get Ticket",
         "operationId": "get_ticket_tickets__ticket_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticket_id",
@@ -255,6 +387,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -284,6 +436,11 @@
       "patch": {
         "summary": "Update Ticket",
         "operationId": "update_ticket_tickets__ticket_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticket_id",
@@ -316,6 +473,26 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -343,6 +520,11 @@
       "patch": {
         "summary": "Update Status",
         "operationId": "update_status_tickets__ticket_id__status_patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticket_id",
@@ -375,8 +557,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "401": {
+            "description": "Not signed in",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -385,8 +567,18 @@
               }
             }
           },
-          "409": {
-            "description": "Not allowed in the current state",
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -404,6 +596,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Not allowed in the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -412,6 +614,11 @@
       "get": {
         "summary": "List Comments",
         "operationId": "list_comments_tickets__ticket_id__comments_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticket_id",
@@ -434,6 +641,26 @@
                     "$ref": "#/components/schemas/Comment"
                   },
                   "title": "Response List Comments Tickets  Ticket Id  Comments Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -463,6 +690,11 @@
       "post": {
         "summary": "Create Comment",
         "operationId": "create_comment_tickets__ticket_id__comments_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ticket_id",
@@ -495,6 +727,26 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -521,6 +773,65 @@
   },
   "components": {
     "schemas": {
+      "Body_login_token_post": {
+        "properties": {
+          "grant_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^password$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "title": "Password"
+          },
+          "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_token_post"
+      },
       "Comment": {
         "properties": {
           "id": {
@@ -534,6 +845,10 @@
           "author_id": {
             "type": "integer",
             "title": "Author Id"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Name"
           },
           "body": {
             "type": "string",
@@ -550,6 +865,7 @@
           "id",
           "ticket_id",
           "author_id",
+          "author_name",
           "body",
           "created_at"
         ],
@@ -557,10 +873,6 @@
       },
       "CommentCreate": {
         "properties": {
-          "author_id": {
-            "type": "integer",
-            "title": "Author Id"
-          },
           "body": {
             "type": "string",
             "maxLength": 1000,
@@ -571,7 +883,6 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "author_id",
           "body"
         ],
         "title": "CommentCreate"
@@ -646,6 +957,10 @@
             "type": "integer",
             "title": "Requester Id"
           },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
           "allowed_transitions": {
             "items": {
               "type": "string",
@@ -678,6 +993,7 @@
           "status",
           "priority",
           "requester_id",
+          "requester_name",
           "allowed_transitions",
           "created_at",
           "updated_at"
@@ -707,18 +1023,13 @@
             ],
             "title": "Priority",
             "default": "medium"
-          },
-          "requester_id": {
-            "type": "integer",
-            "title": "Requester Id"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "title",
-          "description",
-          "requester_id"
+          "description"
         ],
         "title": "TicketCreate"
       },
@@ -802,6 +1113,29 @@
         "type": "object",
         "title": "TicketUpdate"
       },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in"
+        ],
+        "title": "Token"
+      },
       "User": {
         "properties": {
           "id": {
@@ -815,13 +1149,22 @@
           "email": {
             "type": "string",
             "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "employee",
+              "agent"
+            ],
+            "title": "Role"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "email"
+          "email",
+          "role"
         ],
         "title": "User"
       },
@@ -838,13 +1181,22 @@
             "maxLength": 254,
             "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
             "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "email"
+          "email",
+          "password"
         ],
         "title": "UserCreate"
       },
@@ -900,6 +1252,17 @@
         ],
         "title": "Problem",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "type": "oauth2",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "token"
+          }
+        }
       }
     }
   }

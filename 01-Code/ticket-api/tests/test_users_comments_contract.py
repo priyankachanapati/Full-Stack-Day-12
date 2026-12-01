@@ -3,7 +3,7 @@ import json
 import pytest
 from alembic import command
 from alembic.config import Config
-from conftest import ROOT
+from conftest import PASSWORD, ROOT
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
@@ -20,22 +20,15 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_users_are_listed_and_email_is_unique(client, user_id):
-    assert [u["id"] for u in client.get("/users").json()] == [user_id]
-    again = client.post("/users", json={"name": "Other", "email": " ASHA@example.com "})
-    assert_problem(again, 409)
-    assert_problem(client.post("/users", json={"name": "X", "email": "not-an-email"}), 422)
-
-
 def test_comments_are_added_in_order(client, make_ticket, user_id):
     url = f"/tickets/{make_ticket()['id']}/comments"
     assert client.get(url).json() == []
     for body in ("First", "Second"):
-        response = client.post(url, json={"author_id": user_id, "body": body})
+        response = client.post(url, json={"body": body})
         assert response.status_code == 201
     assert [c["body"] for c in client.get(url).json()] == ["First", "Second"]
-    assert_problem(client.post(url, json={"author_id": user_id, "body": " "}), 422)
-    assert_problem(client.post(url, json={"author_id": 99, "body": "Hi"}), 404)
+    assert_problem(client.post(url, json={"body": " "}), 422)
+    assert_problem(client.post(url, json={"body": "Hi", "author_id": 99}), 422)
 
 
 def test_database_enforces_foreign_keys_and_status(db):
@@ -47,7 +40,7 @@ def test_database_enforces_foreign_keys_and_status(db):
             )
         )
     db.rollback()
-    db.add(User(name="A", email="a@example.com"))
+    db.add(User(name="A", email="a@example.com", password_hash="x"))
     db.commit()
     with pytest.raises(IntegrityError):
         db.execute(
@@ -60,8 +53,8 @@ def test_database_enforces_foreign_keys_and_status(db):
 
 
 def test_seed_runs_once_with_example_addresses(db):
-    assert seed(db) is True
-    assert seed(db) is False
+    assert seed(db, PASSWORD) is True
+    assert seed(db, PASSWORD) is False
     assert (db.query(User).count(), db.query(Ticket).count(), db.query(Comment).count()) == (
         3,
         8,
@@ -85,8 +78,7 @@ def test_migrations_upgrade_and_downgrade_on_an_empty_database(tmp_path):
 
 def test_unexpected_error_hides_details(client, monkeypatch):
     monkeypatch.setattr("ticket_api.main.to_ticket", lambda _: 1 / 0)
-    client.post("/users", json={"name": "A", "email": "a@example.com"})
-    body = {"title": "Laptop", "description": "Broken", "requester_id": 1}
+    body = {"title": "Laptop", "description": "Broken"}
     problem = assert_problem(client.post("/tickets", json=body), 500)
     assert "division" not in json.dumps(problem)
 

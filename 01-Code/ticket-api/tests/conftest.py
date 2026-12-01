@@ -1,3 +1,4 @@
+import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -7,10 +8,18 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
+from ticket_api import security
 from ticket_api.database import get_session, make_engine
 from ticket_api.main import app
+from ticket_api.models import User
 
 ROOT = Path(__file__).parents[1]
+
+
+@pytest.fixture(autouse=True)
+def settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JWT_SECRET", secrets.token_urlsafe(48))
+    monkeypatch.delenv("ACCESS_TOKEN_MINUTES", raising=False)
 
 
 @pytest.fixture
@@ -28,7 +37,7 @@ def db(tmp_path: Path) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
+def anonymous(db: Session) -> Iterator[TestClient]:
     factory = sessionmaker(bind=db.get_bind())
 
     def override() -> Iterator[Session]:
@@ -41,15 +50,47 @@ def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides.clear()
 
 
-@pytest.fixture
-def user_id(client: TestClient) -> int:
-    return client.post("/users", json={"name": "Asha", "email": "asha@example.com"}).json()["id"]
+PASSWORD = "correct-horse-battery"  # nosec B105 - test data
+
+
+def add_user(db: Session, name: str, role: str) -> dict:
+    """Creates a user and returns the id with an Authorization header for it."""
+    user = User(
+        name=name,
+        email=f"{name.lower()}@example.com",
+        role=role,
+        password_hash=security.hasher.hash(PASSWORD),
+    )
+    db.add(user)
+    db.commit()
+    return {"id": user.id, "headers": {"Authorization": f"Bearer {security.create_token(user.id)}"}}
 
 
 @pytest.fixture
-def make_ticket(client: TestClient, user_id: int):
+def people(db: Session) -> dict[str, dict]:
+    return {
+        "owner": add_user(db, "Asha", "employee"),
+        "other": add_user(db, "Ben", "employee"),
+        "agent": add_user(db, "Chen", "agent"),
+    }
+
+
+@pytest.fixture
+def client(anonymous: TestClient, people) -> TestClient:
+    """Signed in as the employee who owns the tickets made in the test."""
+    anonymous.headers.update(people["owner"]["headers"])
+    return anonymous
+
+
+@pytest.fixture
+def user_id(people) -> int:
+    return people["owner"]["id"]
+
+
+@pytest.fixture
+def make_ticket(client: TestClient):
     def make(**changes) -> dict:
-        body = {"title": "Laptop", "description": "Will not start", "requester_id": user_id}
+        body = {"title": "Laptop", "description": "Will not start"}
         response = client.post("/tickets", json=body | changes)
         assert response.status_code == 201, response.text
         return response.json()
